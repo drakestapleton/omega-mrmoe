@@ -43,8 +43,12 @@ audit_metadata:
 
 ## 3. Formal Lean 4 Kernel Audit (`proofs/MrMoeProofs.lean`)
 
-Verified independently on both **MacBook Lean `4.32.2`** and **DGX Spark Lean `4.36.0`** (`rc=0`, `0` errors, `0` warnings, `0 sorry`, `0 native_decide`):
-- `om4_16b_total_bytes`, `sync16_stall_ratio_128_29`, `async16_zero_jitter`, `mrmoe_vs_dense27b_ratio`, `prefix_sum_128_tile_exact`, `neg_ctrl_noncausal_topk_peeks_future`, `neg_ctrl_bf16_feistel_absorbs_lsb`, `neg_ctrl_isoflop_underreport`: axiom-free (`[]`)
-- `om4_rotor_and_hadamard4_orthogonal`, `causal_rg_prefix_invariant`: `[propext]`
-- `causal_lag_dag_acyclic`, `frozen_vector_cannot_invert_parity`, `neg_ctrl_acausal_zero_lag_cycle`: `[propext, Quot.sound]`
-- `om4_feistel_exact_inverse`: `[propext, Classical.choice, Quot.sound]`
+Verified independently on both **MacBook Lean `4.32.2`** and **DGX Spark Lean `4.36.0`** (`rc=0`, `0` errors, `0` warnings, `0 sorry`, `0 native_decide`; exact breakdown: `8/14` axiom-free `[]`, `2/14` `[propext]`, `3/14` `[propext, Quot.sound]`, `1/14` `[propext, Classical.choice, Quot.sound]`):
+- `8` axiom-free (`[]`): `om4_16b_total_bytes`, `sync16_stall_ratio_128_29`, `async16_zero_jitter`, `mrmoe_vs_dense27b_ratio`, `prefix_sum_128_tile_exact`, `neg_ctrl_noncausal_topk_peeks_future`, `neg_ctrl_bf16_feistel_absorbs_lsb`, `neg_ctrl_isoflop_underreport`
+- `2` `[propext]`: `om4_rotor_and_hadamard4_orthogonal`, `causal_rg_prefix_invariant`
+- `3` `[propext, Quot.sound]`: `causal_lag_dag_acyclic`, `frozen_vector_cannot_invert_parity`, `neg_ctrl_acausal_zero_lag_cycle`
+- `1` `[propext, Classical.choice, Quot.sound]`: `om4_feistel_exact_inverse`
+
+## 4. Companion Scope Clarification
+
+- `receipts/wolfram_oz_mrmoe_checks.md` (pinned in `paper/oz_mrmoe_SHA256SUMS.txt`, left byte-untouched) records exact rational bandwidth & tile-occupancy identities only; see companion `receipts/wolfram_oz_mrmoe_checks.scope.md` (`gpu_verdict: NOT_RUN`).
