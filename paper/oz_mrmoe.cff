@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Multi-Rate Mixture-of-Experts (MR-MoE) in Pure Seeded Omega: Async Causal-Lag Pipelining, OM4 Orthogonal Rotors, Prefix-Sum 128-Tile Compaction, and Zero-Drift Exact Integer Feistel Reversibility"
+authors:
+  - family-names: "Stapleton"
+    given-names: "M. Drake"
+    orcid: "https://orcid.org/0009-0002-6890-7111"
+    affiliation: "AIEN"
+date-released: 2026-11-29
+license: CC-BY-4.0
+identifiers:
+  - type: other
+    value: "OMSC01:x0=0x86d99b813870c40b,root=0x11029e67389855be"

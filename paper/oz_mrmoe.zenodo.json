@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "title": "Multi-Rate Mixture-of-Experts (MR-MoE) in Pure Seeded Omega: Async Causal-Lag Pipelining, OM4 Orthogonal Rotors, Prefix-Sum 128-Tile Compaction, and Zero-Drift Exact Integer Feistel Reversibility",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-11-29",
+    "description": "I present a pure seeded Omega (OM-2) falsification collider, Wolfram audit, and 14/14 kernel-verified Lean 4.36.0 proof suite (MrMoeProofs.lean, 0 sorry, 0 native_decide, 4/4 broken-model controls) resolving four structural failure modes of Multi-Rate Mixture-of-Experts (MR-MoE): (1) Async Causal-Lag Pipelining removes the 128/29 = 4.41x sync-16 bandwidth stall on GB10 273 GB/s LPDDR5x (0% jitter, 7.47 ms, 133.9 tok/s, 7.45x faster than OM4 Dense 27B); (2) OM4 4x4 orthogonal rotors with causal RG prediction-error gating achieve 262,144/262,144 (100.00%) exact Dyck-4 + variable-swap tracking while falsifying Frozen Vector E1 (11.02%) and Random Firing E3 (61.84%); (3) prefix-sum 128-tile compaction lifts OMMA.SF.SP.168128 occupancy from 6.25% to 100% (16x fewer launches); and (4) OM4 exact-integer Feistel reconstructs 4,096/4,096 states across 1,024 reversible steps with 0 ULP drift vs. 4,096/4,096 BF16 drift failures. Sealed in a 3-node bit-identical 672-byte OMSC01 capsule (x0=0x86d99b813870c40b, root=0x11029e67389855be). Sole human author: M. Drake Stapleton; AI coding tools disclosed as non-author assistants.",
+    "creators": [
+      {
+        "name": "Stapleton, M. Drake",
+        "affiliation": "AIEN",
+        "orcid": "0009-0002-6890-7111"
+      }
+    ],
+    "keywords": [
+      "MR-MoE",
+      "Multi-Rate Mixture-of-Experts",
+      "OM4",
+      "Omega",
+      "OM-2",
+      "Causal-Lag Pipelining",
+      "Orthogonal Rotors",
+      "Reversible Feistel",
+      "Blackwell GB10",
+      "OMMA.SF.SP.168128",
+      "Lean 4",
+      "OMSC01"
+    ],
+    "license": "cc-by-4.0",
+    "access_right": "open"
+  }
+}

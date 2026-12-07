@@ -1,0 +1,89 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,microtype}
+\title{\textbf{Multi-Rate Mixture-of-Experts (MR-MoE) in Pure Seeded Omega: Async Causal-Lag Pipelining, \texttt{OM4} Orthogonal Rotors, Prefix-Sum 128-Tile Compaction, and Zero-Drift Exact Integer Feistel Reversibility}}
+\author{M. Drake Stapleton\\AIEN \texttt{<drake@aienos.com>} \quad ORCID: 0009-0002-6890-7111}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Forcing every parameter of a language model onto a rigid $1:1$ token clock wastes memory bandwidth on predictable boilerplate while starving hard reasoning transitions. Yet naive Multi-Rate Mixture-of-Experts (MR-MoE) designs hit four structural walls: (i)~aligned $1:16$ slow clocks create a $128/29 = 4.41\times$ decode stall ($32.97$~ms spike vs.~$7.47$~ms mean on DGX Spark GB10 $273$~GB/s LPDDR5x); (ii)~holding a frozen slow vector across $15$ tokens poisons path-remembering scopes (\texttt{Dyck-4} brackets, negations, and non-abelian variable swaps); (iii)~non-causal window top-$k$ routing leaks future tokens while ragged firing drops Tensor Core occupancy to $6.25\%$; and (iv)~floating-point \texttt{BF16} Feistel blocks suffer bit-absorption drift and add $+33.33\%$ ($4/3$) backward recomputation FLOPs. I resolve all four walls inside pure seeded Omega (\texttt{OM-2}) and execute a $262,144$-transition Principia falsification collider (\texttt{src/omsci\_mrmoe\_collider.om}) in $106.0$~ms on DGX Spark Cortex-X925 ($2.473$~M steps/s): Async Causal-Lag Pipelining eliminates the $4.41\times$ spike to $0\%$ jitter ($2.039$~GB/tok, $7.47$~ms, $133.9$~tok/s, $7.45\times$ faster than \texttt{OM4} Dense 27B); \texttt{OM4} orthogonal $4\times 4$ rotors with causal renormalization (RG) prediction-error gating achieve $262,144/262,144$ ($100.00\%$) exact tracking while falsifying Frozen Vector E1 ($28,897/262,144 = 11.02\%$) and Random Firing E3 ($162,098/262,144 = 61.84\%$); prefix-sum $128$-tile compaction packs $512$ triggers into $4$ dense \texttt{OMMA.SF.SP.168128} tiles ($100\%$ occupancy, $16\times$ fewer launches); and \texttt{OM4} exact-integer Feistel reconstructs $4,096/4,096$ states over $1,024$ steps with $0$~ULP drift vs.~$4,096/4,096$ \texttt{BF16} drift failures. All identities are verified in Wolfram, proved in Lean~4.36.0 (\texttt{MrMoeProofs.lean}, $14/14$ theorems, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}, $4/4$ broken-model controls), and sealed in a 3-node bit-identical 672-byte \texttt{OMSC01} capsule (\texttt{x0=0x86d99b813870c40b}, \texttt{root=0x11029e67389855be}).
+\end{abstract}
+
+\section{Async Causal-Lag Pipelining \& Zero-Jitter Bandwidth}
+At batch size $1$ on DGX Spark GB10 ($273$~GB/s LPDDR5x), decode latency is strictly memory-bandwidth bound. Packing weights in \texttt{OM4} ($4$-bit signed lattice plus $1$ \texttt{UE8M0} scale byte per $16$ weights $= 9/16 = 0.5625$~B/weight) turns a $16$B MR-MoE split into $2$B Fast ($1:1$), $4$B Medium ($1:4$), and $10$B Slow ($1:16$) pools into $1.125$~GB ($4.12$~ms) on fast steps, $3.375$~GB ($12.36$~ms) on medium steps, and a $9.00$~GB ($32.97$~ms) spike whenever the $1:16$ clock aligns---a $128/29 = 4.414\times$ stall above the $2.0390625$~GB ($7.469$~ms) mean. Assigning positive causal lags ($\Delta_{\text{med}}=4$, $\Delta_{\text{slow}}=16$) streams $2 + 4/4 + 10/16 = 29/8 = 3.625$B weights ($2.0390625$~GB) on every step, locking decode latency at $7.47$~ms ($133.89$~tok/s, $0\%$ jitter, $216/29 = 7.45\times$ faster than \texttt{OM4} Dense 27B and $384/29 = 13.24\times$ faster than \texttt{FP8} Dense 27B) while enforcing DAG acyclicity ($t - \Delta < t$) physically.
+
+\section{262,144-Step Falsification: Frozen Vector vs.~\texttt{OM4} Rotors}
+Holding a frozen vector $v_{\text{slow}}$ across $15$ tokens fails whenever an intermediate token flips sign or permutes state: in Lean~4 (\texttt{frozen\_vector\_cannot\_invert\_parity}), no additive $v\in\mathbb{Z}$ maps both $+1\mapsto -1$ and $-1\mapsto +1$, whereas an \texttt{OM4} orthogonal rotor $R_4 = H_4/2$ ($H_4^T H_4 = 4I_4$, $\det R_4 = 1$) inverts and permutes non-abelian scopes cleanly. Across $4,096$ deterministic $64$-token sequences ($262,144$ transitions combining \texttt{Dyck-4} brackets, negations, 4-register variable swaps, and boilerplate), my pure-\texttt{OM-2} collider falsifies naive E1 and E3 baselines in $106.0$~ms (Table~\ref{tab:falsify}).
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrr}
+\toprule
+\textbf{MR-MoE Mechanism} & \textbf{Exact / 262,144} & \textbf{Acc.} & \textbf{Fires / Notes} \\
+\midrule
+E1 Frozen Vector ($1:16$) & 28,897 & 11.02\% & Poisoned on scope flip \\
+E3 Random Firing ($25\%$) & 162,098 & 61.84\% & Misses causal surprise \\
+E3 Raw Shift $\|h_t-h_{t-1}\|$ & --- & --- & 32,819 false alarms \\
+\textbf{OM4 Rotor + RG Gate} & \textbf{262,144} & \textbf{100.00\%} & \textbf{65,465 exact fires} \\
+\bottomrule
+\end{tabular}}
+\caption{262,144-step \texttt{Dyck-4} + variable-swap falsification results.}
+\label{tab:falsify}
+\end{table}
+
+\section{Prefix-Sum 128-Tile Compaction \& Exact \texttt{OM4} Feistel}
+Non-causal window top-$k$ routing leaks future tokens (refuted in \texttt{neg\_ctrl\_noncausal\_topk\_peeks\_future}), while ragged causal firing at $p=6.25\%$ leaves per-sequence $M=128$ Tensor Core tiles at $6.25\%$ occupancy. Prefix-sum compaction packs all $512$ causal triggers across $64\times 128 = 8,192$ tokens into $4$ dense $128$-wide \texttt{OMMA.SF.SP.168128} tiles ($100\%$ occupancy, $16\times$ fewer launches, matching my live GB10 \texttt{OMMA.SF.SP.168128} measurement of $987.17$~TFLOP/s med9 / $990.31$~TFLOP/s peak with \texttt{XID\_DELTA=0}). Finally, reversible Feistel layers cut training activation RAM (not inference KV-cache RAM) at $+33.33\%$ ($4/3$) training FLOPs; over \texttt{BF16}, $4,096/4,096$ pairs suffer LSB absorption drift ($\texttt{BF16}(256+1)-256=0\ne 1$), whereas \texttt{OM4} exact integers reconstruct $4,096/4,096$ states across $1,024$ reversible layers with $0$~ULP drift (Table~\ref{tab:nodes}).
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrr}
+\toprule
+\textbf{Physical Node} & \textbf{Elapsed (ms)} & \textbf{kSteps/s} & \textbf{.omp SHA-256 Parity} \\
+\midrule
+DGX Spark Cortex-X925 & 106.00 & 2,473 & Bit-exact \\
+Apple Silicon MacBook & 117.56 & 2,229 & Bit-exact \\
+Raspberry Pi 5 (hub) & 215.25 & 1,217 & Bit-exact \\
+\bottomrule
+\end{tabular}}
+\caption{3-node bit-identical execution (\texttt{digest=0xf77a6b7b8e8700b8}).}
+\label{tab:nodes}
+\end{table}
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{clcccc}
+\toprule
+\textbf{Stage} & \textbf{Epistemic Role} & \textbf{Droid} & \textbf{Claims/Evid/NegCtrl} & \textbf{Witness (lo)} & \textbf{Frame Hash} \\
+\midrule
+S0 & PLAN & 1 & 4/0/0 & \texttt{0x000000004f5a4d52} & \texttt{0x1e4435092db8c052} \\
+S1 & RESEARCH & 2 & 4/12/0 & \texttt{0x000000004d524d4f} & \texttt{0xbcb9aa6444025965} \\
+S2 & EXPERIMENT & 3 & 4/18/0 & \texttt{0xf77a6b7b8e8700b8} & \texttt{0x4cd4480846d37136} \\
+S3 & NOTATE & 4 & 4/18/0 & \texttt{0x0000000218711a00} & \texttt{0x185d69761a8be8a3} \\
+S4 & AUTHOR & 5 & 4/18/0 & \texttt{0x0000000000040000} & \texttt{0x9cc1f874f77040e1} \\
+S5 & CRITIQUE & 6 & 4/18/0 & \texttt{0x0000000000000200} & \texttt{0xf5bb2aee7d83bbc0} \\
+S6 & REDTEAM & 7 & 4/18/6 & \texttt{0x0000000000000006} & \texttt{0x68325752d81fc7db} \\
+S7 & REVIEW & 8 & 4/18/6 & \texttt{0x000000000000000d} & \texttt{0x55d70f884d052d5b} \\
+S8 & AUDIT & 9 & 4/18/6 & \texttt{0x000000000000000d} & \texttt{0x532faff332f5a7b7} \\
+S9 & PUBLISH & 10 & 4/18/6 & \texttt{0x0000000000000004} & \texttt{0x11029e67389855be} \\
+\bottomrule
+\end{tabular}
+\caption{Verified 10-stage \texttt{OMSC01} epistemic chain decoded from \texttt{oz\_mrmoe.omp} (672 bytes, bit-identical across MacBook, DGX Spark, and Raspberry Pi~5).}
+\end{table*}
+
+\section*{AI Tooling Disclosure}
+I am the sole human author of this manuscript and hold full responsibility for all claims, proofs, code, and artifacts. I used Google Antigravity / Gemini coding tools as non-author engineering assistants to draft pure-\texttt{OM-2} source, Lean~4 tactics, and build scripts; every quantitative claim was independently verified by Wolfram, Lean~4.36.0, and 3-node bit-exact execution.
+
+\begin{thebibliography}{4}
+\bibitem{clockwork2014} J. Koutn\'ik et al., ``A Clockwork RNN,'' ICML, arXiv:1402.3511, 2014.
+\bibitem{mod2024} D. Raposo et al., ``Mixture-of-Depths: Dynamically allocating compute in transformer-based language models,'' arXiv:2404.02258, 2024.
+\bibitem{blt2024} A. Pagnoni et al., ``Byte Latent Transformer: Patches Scale Better Than Tokens,'' arXiv:2412.09871, 2024.
+\bibitem{stapleton2026om4} M. D. Stapleton, ``OM4: Exact 4-Bit Signed Integer Sub-Lattice for Zero-ULP Goldilocks Arithmetic on Blackwell GB10,'' Zenodo, 2026.
+\end{thebibliography}
+
+\vspace{0.5em}\noindent\footnotesize\texttt{OMSC01 Provenance: x0=0x86d99b813870c40b | root=0x11029e67389855be | Lean4 theorems=14 (sorry=0, native\_decide=0)}
+\end{document}
