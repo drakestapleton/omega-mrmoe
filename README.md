@@ -79,7 +79,7 @@ audit_metadata:
 
 ```text
 omega-mrmoe/
-├── LICENSE                         # Canonical Apache-2.0 WITH LLVM-exception
+├── LICENSE                         # MIT License
 ├── NOTICE                          # Section 6 trademark notice
 ├── verify.sh                       # One-command MacBook / Linux AArch64 verification & tamper gate
 ├── gate_oz_mrmoe.sh                # Original OMSC01 manuscript + SHA-256 gate
@@ -107,4 +107,4 @@ omega-mrmoe/
 
 ## License
 
-Licensed under **`Apache-2.0 WITH LLVM-exception`** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+Licensed under the **MIT License** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).

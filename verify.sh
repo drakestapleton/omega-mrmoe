@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # verify.sh -- Cross-platform verification & negative-control gate for omega-mrmoe
 set -eu
 

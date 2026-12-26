@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # gate_oz_mrmoe.sh -- Cross-platform OMSC01 verification gate for MR-MoE (OZMR)
 set -eu
 
