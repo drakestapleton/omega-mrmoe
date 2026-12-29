@@ -71,8 +71,8 @@ audit_metadata:
 ## Publication & Provenance
 
 - **Published Paper (Live Zenodo DOI):** [10.5281/zenodo.24730141](https://zenodo.org/records/24730141) (Version `1.0.1`, Concept DOI `10.5281/zenodo.24665123`)
-- **Upstream Compendium:** Extracted cleanly from [`omega-principia`](https://interplane.io/drakestapleton/omega-principia) (Paper #15, Owl Library of Liberty)
-- **Compiler:** Pure Seeded Omega (`omc`, [`omega-mv`](https://interplane.io/drakestapleton/omega-mv))
+- **Upstream Compendium:** Extracted cleanly from [`omega-principia`](https://github.com/drakestapleton/omega-principia) (Paper #15, Owl Library of Liberty)
+- **Compiler:** Pure Seeded Omega (`omc`, [`omega-mv`](https://github.com/drakestapleton/omega-mv))
 - **Author:** M. Drake Stapleton (ORCID [0009-0002-6890-7111](https://orcid.org/0009-0002-6890-7111))
 
 ## Repository Layout
